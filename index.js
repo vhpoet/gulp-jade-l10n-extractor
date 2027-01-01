@@ -34,7 +34,7 @@ function processBlock(block, file)
         messages.push({
           file: path.relative(file.cwd, file.path),
           line: node.line,
-          msgid: ("string" === typeof attr.val) ? attr.val : text,
+          msgid: ("string" === typeof attr.val) ? attributeText(attr.val) : text,
           msgstr: text
         });
       }
@@ -45,8 +45,8 @@ function processBlock(block, file)
           messages.push({
             file: path.relative(file.cwd, file.path),
             line: node.line,
-            msgid: attr.val,
-            msgstr: attr.val
+            msgid: attributeText(attr.val),
+            msgstr: attributeText(attr.val)
           });
         }
       }
@@ -88,6 +88,15 @@ function parseText(node)
   });
 
   return escapeString(textPieces.join(''));
+}
+
+function attributeText(value) {
+  // Jade stores literal attribute values with their source quotes.
+  var literal = /^(["'])([\s\S]*)\1$/.exec(value);
+  if (literal) {
+    value = literal[2].replace(/\\(["'\\])/g, '$1');
+  }
+  return escapeString(value);
 }
 
 function escapeString(str) {
